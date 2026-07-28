@@ -91,6 +91,8 @@ export default function Home() {
                 />
             </div>
 
+            <p id='disclaimer'>Dados provenientes da Plataforma Lattes</p>
+
             {loading && (
                 <div className="loading">
                     <div className="spinner" />

@@ -107,3 +107,9 @@
     gap: 16px;
     margin-top: 40px;
 }
+
+#disclaimer {
+    opacity: 0.3;
+    font-size: 12px;
+    text-align: center;
+}
