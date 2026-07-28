@@ -63,7 +63,6 @@ export default function Professores() {
                             />
                         ))}
                     </div>
-                    <p id="disclaimer">Dados provenientes da Plataforma Lattes</p>
                 </div>
             )}
         </div>
