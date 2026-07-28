@@ -51,17 +51,19 @@ export default function Professores() {
             {erro && <p className="erro">{erro}</p>}
 
             {!loading && !erro && (
-                <div className="professores-grid">
-                    {professores.map((p) => (
-                        <ProfessorCard
-                        key={p.id}
-                        nome={p.nome}
-                        resumo={p.resumo}
-                        linhas_de_pesquisa={p.linhas_de_pesquisa}
-                        onClick={() => handleCardClick(p)}
-                        />
-                    ))}
-                <p id="disclaimer">Dados provenientes da Plataforma Lattes</p>
+                <div>
+                    <div className="professores-grid">
+                        {professores.map((p) => (
+                            <ProfessorCard
+                            key={p.id}
+                            nome={p.nome}
+                            resumo={p.resumo}
+                            linhas_de_pesquisa={p.linhas_de_pesquisa}
+                            onClick={() => handleCardClick(p)}
+                            />
+                        ))}
+                    </div>
+                    <p id="disclaimer">Dados provenientes da Plataforma Lattes</p>
                 </div>
             )}
         </div>
