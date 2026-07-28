@@ -71,7 +71,10 @@ export default function Home() {
         <div className="body">
             <div className="greeting">
                 <h1>Bem-vindo ao Orienta.ai</h1>
-                <p>Para ajudar a selecionar o orientador mais adequado à sua linha de pesquisa, entre com o seu tema de pesquisa de interesse:</p>
+                <p>
+                    Informe o tema da sua linha de pesquisa para 
+                    identificarmos os docentes com maior aderência à sua área de interesse.
+                </p>
             </div>
 
             <div className="input">
