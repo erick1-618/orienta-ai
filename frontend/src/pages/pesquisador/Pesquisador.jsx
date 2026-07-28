@@ -120,6 +120,8 @@ export default function Pesquisador() {
                         </div>
                     </section>
                 )}
+
+                <p id='disclaimer'>Dados da Plataforma Lattes</p>
             </div>
         </div>
     )
