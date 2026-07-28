@@ -106,7 +106,6 @@ export default function Home() {
                         <RecomendacaoCard
                             key={i}
                             nome={r.nome}
-                            score={r.score}
                             justificativa={r.justificativa}
                             onClick={() => handleCardClick(r)}
                         />

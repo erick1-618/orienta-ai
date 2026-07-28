@@ -2,7 +2,7 @@ from os import getenv
 from dotenv import load_dotenv
 from groq import Groq
 import json
-from app.services.search import pre_filtrar_professores, calcular_scores_tfidf
+from app.services.search import pre_filtrar_professores
 
 load_dotenv('.env')
 
@@ -88,14 +88,13 @@ def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
     "recomendacoes": [
         {{
         "nome": "nome do professor",
-        "score": "número de 0 a 100 indicando aderência à linha de pesquisa",
         "justificativa": "1-2 frases explicando o porquê, citando o trecho do perfil que embasa",
         "id": "id do professor"
         }}
     ]
     }}
 
-    Liste no máximo os 3 professores mais adequados, em ordem decrescente de score.
+    Liste no máximo os 5 professores mais adequados, ordenados por alinhamento à linha de pesquisa.
     Se nenhum professor tiver relação clara com a linha de pesquisa, retorne a lista "recomendacoes" vazia."""
 
     try:
@@ -108,9 +107,8 @@ def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
         return json.loads(cleaned)
     except Exception as e:
         print(f"Erro na API do Groq (limite de requisições ou outro): {e}. Executando fallback local.")
-        # Limita aos 3 melhores candidatos pré-filtrados
-        candidatos = professores_candidatos[:3]
-        scores = calcular_scores_tfidf(linha_pesquisa, candidatos)
+        # Limita aos 5 melhores candidatos pré-filtrados
+        candidatos = professores_candidatos[:5]
         
         recomendacoes = []
         for p in candidatos:
@@ -126,7 +124,6 @@ def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
             
             recomendacoes.append({
                 "nome": p["nome"],
-                "score": scores.get(p["id"], 0),
                 "justificativa": justificativa,
                 "id": p["id"]
             })
