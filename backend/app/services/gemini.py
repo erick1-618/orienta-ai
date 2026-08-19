@@ -8,8 +8,8 @@ load_dotenv('.env')
 
 client = Groq(api_key=getenv("LLM_API_KEY"))
 
-MODEL = "llama-3.3-70b-versatile"
-MODEL_FAST = "llama-3.1-8b-instant"
+MODEL = "openai/gpt-oss-120b"
+MODEL_FAST = "openai/gpt-oss-20b"
 
 
 def get_json_from_raw_text(raw_text):
