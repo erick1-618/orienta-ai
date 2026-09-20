@@ -1,0 +1,16 @@
+services:
+  backend:
+    image: ghcr.io/erick1-618/orienta-ai-backend:latest
+    container_name: orienta-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - orienta_data:/app/app/data
+    env_file:
+      - .env
+
+volumes:
+  orienta_data:
+    name: orienta_data
+

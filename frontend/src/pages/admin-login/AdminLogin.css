@@ -68,3 +68,14 @@
     color: #b00020 !important;
     font-size: 13px;
 }
+
+@media (max-width: 600px) {
+    .admin-login-body {
+        padding: 16px;
+    }
+
+    .admin-login-card {
+        padding: 28px 20px;
+        border-radius: 16px;
+    }
+}

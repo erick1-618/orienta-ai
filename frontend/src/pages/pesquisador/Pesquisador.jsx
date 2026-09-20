@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import './Pesquisador.css'
+import { sanitizeText } from '../../utils/textUtils'
 
 const apiUrl = import.meta.env.VITE_API_URL
 const API_URL = `${apiUrl}/professores`
@@ -62,16 +63,16 @@ export default function Pesquisador() {
                     ← Voltar
                 </button>
 
-                <h1 className="pesquisador-nome">{professor.nome}</h1>
+                <h1 className="pesquisador-nome">{sanitizeText(professor.nome)}</h1>
 
-                <p className="pesquisador-resumo">{professor.resumo}</p>
+                <p className="pesquisador-resumo">{sanitizeText(professor.resumo)}</p>
 
                 {professor.linhas_de_pesquisa?.length > 0 && (
                     <section className="pesquisador-secao">
                         <h2>Linhas de Pesquisa</h2>
                         <div className="tags">
                             {professor.linhas_de_pesquisa.map((linha, i) => (
-                                <span key={i} className="tag">{linha}</span>
+                                <span key={i} className="tag">{sanitizeText(linha)}</span>
                             ))}
                         </div>
                     </section>
@@ -82,7 +83,7 @@ export default function Pesquisador() {
                         <h2>Áreas de Atuação</h2>
                         <div className="tags">
                             {professor.areas_de_atuacao.map((area, i) => (
-                                <span key={i} className="tag tag-outline">{area}</span>
+                                <span key={i} className="tag tag-outline">{sanitizeText(area)}</span>
                             ))}
                         </div>
                     </section>
@@ -93,7 +94,7 @@ export default function Pesquisador() {
                         <h2>Projetos de Pesquisa</h2>
                         <ul className="lista">
                             {professor.projetos_pesquisa.map((projeto, i) => (
-                                <li key={i}>{projeto}</li>
+                                <li key={i}>{sanitizeText(projeto)}</li>
                             ))}
                         </ul>
                     </section>
@@ -104,7 +105,7 @@ export default function Pesquisador() {
                         <h2>Publicações Recentes</h2>
                         <ul className="lista">
                             {professor.publicacoes_recentes.map((pub, i) => (
-                                <li key={i}>{pub}</li>
+                                <li key={i}>{sanitizeText(pub)}</li>
                             ))}
                         </ul>
                     </section>
@@ -115,7 +116,7 @@ export default function Pesquisador() {
                         <h2>Palavras-chave</h2>
                         <div className="tags">
                             {professor.palavras_chave.map((palavra, i) => (
-                                <span key={i} className="tag tag-small">{palavra}</span>
+                                <span key={i} className="tag tag-small">{sanitizeText(palavra)}</span>
                             ))}
                         </div>
                     </section>

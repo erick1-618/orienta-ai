@@ -5,25 +5,42 @@ import json
 import os
 import uuid
 
-DB_PATH = "app/data/professores.json"
-LOCK_PATH = "app/data/professores.json.lock"
+DATA_DIR = os.getenv("DATA_DIR", "app/data")
+DB_PATH = os.getenv("DB_PATH", os.path.join(DATA_DIR, "professores.json"))
+LOCK_PATH = os.getenv("LOCK_PATH", os.path.join(DATA_DIR, "professores.json.lock"))
 
 def _ler_professores(db_path=DB_PATH):
     try:
         with open(db_path, "r", encoding="utf-8") as f:
             conteudo = f.read().strip()
             return json.loads(conteudo) if conteudo else []
-    except FileNotFoundError:
+    except (FileNotFoundError, json.JSONDecodeError):
         return []
 
 def _escrever_professores(professores, db_path=DB_PATH):
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
     tmp_path = f"{db_path}.tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(professores, f, ensure_ascii=False, indent=2)
     os.replace(tmp_path, db_path)
 
+def sanitizar_perfil(perfil):
+    if not isinstance(perfil, dict):
+        return perfil
+    from app.services.gemini import sanitizar_texto
+    limpo = {}
+    for k, v in perfil.items():
+        if isinstance(v, str):
+            limpo[k] = sanitizar_texto(v)
+        elif isinstance(v, list):
+            limpo[k] = [sanitizar_texto(item) if isinstance(item, str) else item for item in v]
+        else:
+            limpo[k] = v
+    return limpo
+
 def salvar_professor(perfil, professor_id=None, db_path=DB_PATH):
     """Insere um novo professor (professor_id=None) ou atualiza um existente."""
+    perfil = sanitizar_perfil(perfil)
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     lock = FileLock(LOCK_PATH, timeout=10)
 

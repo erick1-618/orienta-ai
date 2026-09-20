@@ -5,6 +5,7 @@
     flex-direction: column;
     align-items: center;
     padding: 40px 20px;
+    width: 100%;
 }
 
 .greeting {
@@ -13,11 +14,24 @@
     justify-content: center;
     align-items: center;
     text-align: center;
+    width: 100%;
+    max-width: 650px;
+}
+
+.greeting h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    color: #041049;
+    margin-bottom: 8px;
+    line-height: 1.25;
 }
 
 .greeting p {
-    margin: 10px;
-    width: 50%;
+    margin: 8px auto 14px auto;
+    width: 100%;
+    max-width: 580px;
+    font-size: 15px;
+    color: #444;
+    line-height: 1.6;
 }
 
 .input {
@@ -26,12 +40,12 @@
     background-color: #fff;
     border-radius: 25px;
     padding: 8px 16px;
-    margin: 15px 15px 0px 15px;
+    margin: 10px 0 0 0;
     gap: 10px;
     box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
     transition: box-shadow 0.2s ease, transform 0.2s ease;
     width: 100%;
-    max-width: 400px;
+    max-width: 500px;
 }
 
 .input:focus-within {
@@ -113,4 +127,24 @@
     font-size: 12px;
     text-align: center;
     margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+    .body {
+        padding: 24px 16px;
+    }
+
+    .greeting p {
+        font-size: 14px;
+        margin: 6px 0 12px 0;
+    }
+
+    .input {
+        padding: 6px 12px;
+    }
+
+    .results {
+        margin-top: 24px;
+        gap: 12px;
+    }
 }

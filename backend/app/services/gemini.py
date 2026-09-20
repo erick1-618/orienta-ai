@@ -51,6 +51,27 @@ def get_json_from_raw_text(raw_text):
     return response.choices[0].message.content
 
 
+def sanitizar_texto(texto):
+    if not isinstance(texto, str):
+        return texto
+    return (
+        texto.replace('&quot;', '"')
+        .replace('&#39;', "'")
+        .replace('&apos;', "'")
+        .replace('&amp;', '&')
+        .replace('&lt;', '<')
+        .replace('&gt;', '>')
+        .replace('&nbsp;', ' ')
+        .replace('\\"', '"')
+        .replace("\\'", "'")
+        .replace('\\r\\n', '\n')
+        .replace('\\n', '\n')
+        .replace('\\t', ' ')
+        .replace('\\\\', '\\')
+        .strip()
+    )
+
+
 def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
     """
     linha_pesquisa: string com o interesse de pesquisa do aluno
@@ -104,7 +125,14 @@ def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
             response_format={"type": "json_object"},
         )
         cleaned = response.choices[0].message.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        return json.loads(cleaned)
+        data = json.loads(cleaned)
+        if isinstance(data, dict) and "recomendacoes" in data:
+            for item in data["recomendacoes"]:
+                if "nome" in item:
+                    item["nome"] = sanitizar_texto(item["nome"])
+                if "justificativa" in item:
+                    item["justificativa"] = sanitizar_texto(item["justificativa"])
+        return data
     except Exception as e:
         print(f"Erro na API do Groq (limite de requisições ou outro): {e}. Executando fallback local.")
         # Limita aos 5 melhores candidatos pré-filtrados
@@ -123,8 +151,8 @@ def compara_linha_pesquisa(linha_pesquisa, professores, top_k=5):
                     justificativa = "Sem palavras-chave cadastradas no currículo."
             
             recomendacoes.append({
-                "nome": p["nome"],
-                "justificativa": justificativa,
+                "nome": sanitizar_texto(p["nome"]),
+                "justificativa": sanitizar_texto(justificativa),
                 "id": p["id"]
             })
             

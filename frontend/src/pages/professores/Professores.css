@@ -5,23 +5,33 @@
     flex-direction: column;
     align-items: center;
     padding: 40px 20px;
+    width: 100%;
 }
 
 .professores-header {
     text-align: center;
     margin-bottom: 30px;
+    max-width: 650px;
+    width: 100%;
+}
+
+.professores-header h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    color: #041049;
 }
 
 .professores-header p {
     margin-top: 10px;
     color: #444;
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .professores-grid {
     width: 100%;
     max-width: 1000px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 20px;
 }
 
@@ -49,4 +59,18 @@
 .erro {
     color: #b00020;
     margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .professores-body {
+        padding: 24px 16px;
+    }
+
+    .professores-header {
+        margin-bottom: 20px;
+    }
+
+    .professores-grid {
+        gap: 14px;
+    }
 }

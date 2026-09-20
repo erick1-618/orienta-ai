@@ -6,6 +6,7 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/backend-deploy.yml'
+      - 'docker-compose.yml'
 
 jobs:
   build-and-push:
@@ -43,6 +44,17 @@ jobs:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Copiar docker-compose.yml para a máquina Oracle
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.ORACLE_HOST }}
+          username: ${{ secrets.ORACLE_USER }}
+          key: ${{ secrets.ORACLE_SSH_KEY }}
+          source: "docker-compose.yml"
+          target: "~/orienta-ai"
+
       - name: Deploy via SSH na máquina Oracle
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -51,6 +63,41 @@ jobs:
           key: ${{ secrets.ORACLE_SSH_KEY }}
           script: |
             cd ~/orienta-ai
+
+            # 1. Faz backup dos dados do container antigo antes de destruir
+            OLD_CONTAINER=$(docker ps -q --filter "ancestor=ghcr.io/erick1-618/orienta-ai-backend:latest" | head -n 1)
+            if [ -z "$OLD_CONTAINER" ]; then
+              OLD_CONTAINER=$(docker ps -q --filter "ancestor=ghcr.io/erick1-618/orienta-ai-backend" | head -n 1)
+            fi
+            if [ -z "$OLD_CONTAINER" ]; then
+              OLD_CONTAINER=$(docker ps -q --filter "name=backend" | head -n 1)
+            fi
+            if [ -z "$OLD_CONTAINER" ]; then
+              OLD_CONTAINER=$(docker ps -q --filter "name=orienta" | head -n 1)
+            fi
+
+            if [ -n "$OLD_CONTAINER" ]; then
+              echo "Fazendo backup dos dados do container $OLD_CONTAINER..."
+              docker cp "$OLD_CONTAINER:/app/app/data/professores.json" ./professores_backup.json 2>/dev/null || \
+              docker cp "$OLD_CONTAINER:/app/data/professores.json" ./professores_backup.json 2>/dev/null || true
+              if [ -s ./professores_backup.json ]; then
+                echo "Backup realizado com sucesso! Tamanho: $(wc -c < ./professores_backup.json) bytes"
+              fi
+            fi
+
+            # 2. Baixa a nova imagem e sobe com o novo volume
             docker compose pull
             docker compose up -d --force-recreate
+
+            # 3. Restaura os dados do container anterior para dentro do novo volume persistente
+            if [ -s ./professores_backup.json ]; then
+              echo "Restaurando dados para o volume persistente..."
+              NEW_CONTAINER=$(docker compose ps -q backend 2>/dev/null || docker ps -q --filter "name=orienta-backend" | head -n 1)
+              if [ -n "$NEW_CONTAINER" ]; then
+                docker exec "$NEW_CONTAINER" mkdir -p /app/app/data
+                docker cp ./professores_backup.json "$NEW_CONTAINER:/app/app/data/professores.json"
+                echo "Dados restaurados no volume com sucesso!"
+              fi
+            fi
+
             docker image prune -f

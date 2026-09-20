@@ -27,3 +27,22 @@ footer {
 #logo-cefet {
     width: 125px;
 }
+
+@media (max-width: 600px) {
+    footer {
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px 12px;
+    }
+
+    .footer-content-left p {
+        text-align: center;
+        margin-left: 0;
+        font-size: 13px;
+    }
+
+    .footer-content-right {
+        justify-content: center;
+        gap: 16px;
+    }
+}

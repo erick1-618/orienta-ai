@@ -1,5 +1,5 @@
 from liteparse import LiteParse
-from app.services.gemini import get_json_from_raw_text
+from app.services.gemini import get_json_from_raw_text, sanitizar_texto
 import json
 import re
 
@@ -11,7 +11,14 @@ def extract_text(pdf_path):
 def parse_llm_json(raw: str) -> dict:
     """Remove markdown fences (```json ... ```) que o LLM às vezes adiciona apesar da instrução."""
     cleaned = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-    return json.loads(cleaned)
+    data = json.loads(cleaned)
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if isinstance(v, str):
+                data[k] = sanitizar_texto(v)
+            elif isinstance(v, list):
+                data[k] = [sanitizar_texto(item) if isinstance(item, str) else item for item in v]
+    return data
 
 def filtrar_secoes_relevantes(texto: str) -> str:
     """
