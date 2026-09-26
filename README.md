@@ -3,7 +3,7 @@
 
 Orienta\.ai é uma aplicação web que utiliza inteligência artificial para ajudar estudantes a escolher um orientador de acordo com o tema de interesse, seja para TCC, dissertação, tese etc. Esse projeto é uma forma de demonstrar a capacidade de criar e hospedar sistemas completos que integram IA, utilizando apenas ferramentas gratuitas.
 
-Para acessar a aplicação, visite [Orienta.ai](https://orienta-ai-brown.vercel.app/).
+Para acessar a aplicação, visite [orienta.erickborba.dev.br](https://orienta.erickborba.dev.br/).
 
 ### Funcionalidades
 
