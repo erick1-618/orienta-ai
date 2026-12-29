@@ -19,7 +19,7 @@ export default function Pesquisador() {
             setLoading(true)
             setErro(null)
             try {
-                const response = await fetch(`${API_URL}/${id}`)
+                const response = await fetch(`${API_URL}/${encodeURIComponent(id || '')}`)
                 if (!response.ok) throw new Error('Professor não encontrado')
                 const data = await response.json()
                 setProfessor(data)

@@ -19,22 +19,24 @@ export default function AdminLogin() {
         setErro(null)
 
         try {
-            // usa DELETE num id inexistente só pra validar o token contra verificar_admin
-            const response = await fetch(`${API_URL}/__token_check__`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+            const response = await fetch(`${API_URL}/admin/verify`, {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${token.trim()}` }
             })
 
-            if (response.status === 401 || response.status === 403) {
+            if (response.status === 429) {
+                setErro('Muitas tentativas inválidas. Aguarde alguns minutos e tente novamente.')
+                return
+            }
+
+            if (!response.ok) {
                 throw new Error('Token inválido')
             }
-            // 404 (id não existe) ou 200 = token passou pela autenticação
 
-            sessionStorage.setItem('admin_token', token)
+            sessionStorage.setItem('admin_token', token.trim())
             navigate('/admin')
-        } catch (err) {
+        } catch {
             setErro('Token inválido ou erro de conexão.')
-            console.error(err)
         } finally {
             setLoading(false)
         }

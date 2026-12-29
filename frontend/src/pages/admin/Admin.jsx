@@ -83,7 +83,7 @@ export default function Admin() {
         formData.append('pdf', pdfAtualizacao)
 
         try {
-            const response = await fetch(`${API_URL}/${professorId}`, {
+            const response = await fetch(`${API_URL}/${encodeURIComponent(professorId)}`, {
                 method: 'PUT',
                 headers: authHeader,
                 body: formData
@@ -111,7 +111,7 @@ export default function Admin() {
         if (!confirm('Tem certeza que deseja remover este professor?')) return
 
         try {
-            const response = await fetch(`${API_URL}/${id}`, {
+            const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
                 method: 'DELETE',
                 headers: authHeader
             })

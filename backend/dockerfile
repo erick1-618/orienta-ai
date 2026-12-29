@@ -7,8 +7,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Garante a existência do diretório de dados persistentes
-RUN mkdir -p /app/app/data
+# Cria usuário não-root e garante permissões no diretório de dados persistentes
+RUN useradd --create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /app/app/data \
+    && chown -R appuser:appuser /app
+
+USER appuser
 
 VOLUME ["/app/app/data"]
 

@@ -1,5 +1,11 @@
 __pycache__
 *.pyc
+venv
 .venv
 .env
+.env.*
 .git
+*.pdf
+tests
+.pytest_cache
+app/data

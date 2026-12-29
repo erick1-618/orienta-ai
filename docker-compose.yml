@@ -4,11 +4,15 @@ services:
     container_name: orienta-backend
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - orienta_data:/app/app/data
     env_file:
       - .env
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: "1.0"
 
 volumes:
   orienta_data:

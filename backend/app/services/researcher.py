@@ -3,11 +3,16 @@ from datetime import datetime, timezone
 from app.services.pdf_processing import get_json
 import json
 import os
+import tempfile
 import uuid
 
 DATA_DIR = os.getenv("DATA_DIR", "app/data")
 DB_PATH = os.getenv("DB_PATH", os.path.join(DATA_DIR, "professores.json"))
-LOCK_PATH = os.getenv("LOCK_PATH", os.path.join(DATA_DIR, "professores.json.lock"))
+
+
+def _lock_path_for(db_path: str) -> str:
+    return f"{db_path}.lock"
+
 
 def _ler_professores(db_path=DB_PATH):
     try:
@@ -17,12 +22,19 @@ def _ler_professores(db_path=DB_PATH):
     except (FileNotFoundError, json.JSONDecodeError):
         return []
 
+
 def _escrever_professores(professores, db_path=DB_PATH):
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    tmp_path = f"{db_path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(professores, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, db_path)
+    target_dir = os.path.dirname(db_path) or "."
+    os.makedirs(target_dir, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".professores_", suffix=".tmp", dir=target_dir)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(professores, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, db_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 def sanitizar_perfil(perfil):
     if not isinstance(perfil, dict):
@@ -41,8 +53,8 @@ def sanitizar_perfil(perfil):
 def salvar_professor(perfil, professor_id=None, db_path=DB_PATH):
     """Insere um novo professor (professor_id=None) ou atualiza um existente."""
     perfil = sanitizar_perfil(perfil)
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    lock = FileLock(LOCK_PATH, timeout=10)
+    os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+    lock = FileLock(_lock_path_for(db_path), timeout=10)
 
     with lock:
         professores = _ler_professores(db_path)
@@ -72,7 +84,8 @@ def listar_professores(db_path=DB_PATH):
     return _ler_professores(db_path)
 
 def deletar_professor(professor_id, db_path=DB_PATH):
-    lock = FileLock(LOCK_PATH, timeout=10)
+    os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+    lock = FileLock(_lock_path_for(db_path), timeout=10)
 
     with lock:
         professores = _ler_professores(db_path)
